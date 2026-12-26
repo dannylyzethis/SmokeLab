@@ -67,7 +67,7 @@ async fn upgrade_and_restart_preserve_ordered_snapshots() {
                 .fetch_one(&db)
                 .await
                 .unwrap(),
-            2
+            3
         );
         assert_eq!(
             query_scalar::<_, String>("PRAGMA journal_mode")
