@@ -1,0 +1,13 @@
+{
+  "name": "smokelab-acceptance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  }
+}
