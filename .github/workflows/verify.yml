@@ -1,0 +1,26 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  recipes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: rustup show
+      - run: cargo fmt --manifest-path backend/Cargo.toml --check
+      - run: cargo check --manifest-path backend/Cargo.toml --locked
+      - run: cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings
+      - run: cargo test --manifest-path backend/Cargo.toml --locked
+      - run: cargo build --manifest-path backend/Cargo.toml --locked
+      - run: npm ci --prefix frontend
+      - run: npm run generate --prefix frontend && git diff --exit-code -- frontend/src/schema.ts
+      - run: npm test --prefix frontend
+      - run: npm run build --prefix frontend
+      - run: npm ci --prefix tests
+      - run: cd tests && npx playwright install --with-deps chromium
+      - run: SMOKELAB_BIN="$PWD/backend/target/debug/smokelab" npm test --prefix tests
