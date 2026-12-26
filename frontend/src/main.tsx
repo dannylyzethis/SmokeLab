@@ -1,3 +1,4 @@
+import { useCooking, Sessions, Run } from "./Cooking";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import {
@@ -226,7 +227,9 @@ function Detail({
   id,
   categories,
   edit,
+  cooking,
 }: {
+  cooking: ReturnType<typeof useCooking>;
   id: string;
   categories: Category[];
   edit: (e: Editing) => void;
@@ -290,6 +293,14 @@ function Detail({
         <h1>{v.title}</h1>
         <p>{v.description}</p>
         <div className="actions">
+          <button
+            disabled={cooking.pending}
+            onClick={() =>
+              cooking.send("batches", { label: v.title, version_id: v.id })
+            }
+          >
+            Start cooking
+          </button>
           {v.id === recipe.version_id && (
             <button
               className="primary"
@@ -417,6 +428,13 @@ function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [editing, id]);
+  const cooking = useCooking((batchId) => {
+    const next = "session/" + batchId;
+    if (id !== next) history.pushState(null, "", "#" + next);
+    navigate(next);
+    reload((n) => n + 1);
+  });
+  const sessions = id === "sessions" || /^session\/[0-9]+$/.test(id);
   const categories = result.data;
   return (
     <>
@@ -437,23 +455,58 @@ function App() {
         </div>
       </header>
       <main>
+        {!editing && (
+          <div className="mode">
+            <button
+              aria-pressed={!sessions}
+              onClick={() => (location.hash = "")}
+            >
+              Recipes
+            </button>
+            <button
+              aria-pressed={sessions}
+              onClick={() => (location.hash = "sessions")}
+            >
+              Cooking sessions
+            </button>
+          </div>
+        )}
+        {cooking.notice}
         {!categories ? (
           <Pending {...result} />
         ) : editing ? (
-          <Editor
-            {...editing}
-            categories={categories}
-            cancel={() => edit(undefined)}
-            saved={(recipeId) => {
-              edit(undefined);
-              reload(refresh + 1);
-              if (id !== String(recipeId))
-                history.pushState(null, "", "#" + recipeId);
-              navigate(String(recipeId));
-            }}
+          <>
+            {sessions && (
+              <p role="status">
+                Review recorded ingredients and actions. Saving creates a
+                separate recipe.
+              </p>
+            )}
+            <Editor
+              {...editing}
+              categories={categories}
+              cancel={() => edit(undefined)}
+              saved={(recipeId) => {
+                edit(undefined);
+                reload(refresh + 1);
+                if (id !== String(recipeId))
+                  history.pushState(null, "", "#" + recipeId);
+                navigate(String(recipeId));
+              }}
+            />
+          </>
+        ) : id === "sessions" ? (
+          <Sessions {...cooking} />
+        ) : sessions ? (
+          <Run
+            key={id + ":" + refresh}
+            id={id.split("/")[1]}
+            {...cooking}
+            review={(draft) => edit({ draft })}
           />
         ) : id ? (
           <Detail
+            cooking={cooking}
             key={id + ":" + refresh}
             id={encodeURIComponent(id)}
             categories={categories}
