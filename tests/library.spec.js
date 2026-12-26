@@ -7,7 +7,8 @@ async function checkLayout(page) {
     const problems = [];
     if (document.documentElement.scrollWidth > viewport) problems.push('horizontal scroll');
     for (const el of document.querySelectorAll('button, a[href], input, textarea, select')) {
-      const { width, height, left, right } = el.getBoundingClientRect();
+      const target = el.type === 'checkbox' ? el.labels[0] || el : el;
+      const { width, height, left, right } = target.getBoundingClientRect();
       if (!width || !height) continue;
       if (left < -1 || right > viewport + 1 || width < 44 || height < 44) {
         problems.push([el.outerHTML.slice(0, 90), width, height, left, right]);
