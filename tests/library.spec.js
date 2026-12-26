@@ -34,7 +34,7 @@ for (const [width, height] of [[375, 812], [1440, 900]]) {
       await checkLayout(page);
       await button('New recipe').first().click();
       await field('Title').fill(title);
-      await field('Category').selectOption({ label: 'Soups/Broths' });
+      await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption({ label: 'Soups/Broths' });
       await button('Add ingredient').click();
       await field('Name').fill('Bell pepper');
       await field('Amount').fill('1.5');
