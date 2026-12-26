@@ -86,7 +86,7 @@ pub struct Version {
     pub draft: Draft,
 }
 
-fn decimal(value: &str, signed: bool) -> bool {
+pub(crate) fn decimal(value: &str, signed: bool) -> bool {
     let v = if signed {
         value.strip_prefix('-').unwrap_or(value)
     } else {
