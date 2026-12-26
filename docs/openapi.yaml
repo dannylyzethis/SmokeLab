@@ -7,7 +7,7 @@ info:
     stand alone. Lists use page (1-based) and page_size (default 20, maximum 100).
     Search literal case insensitive substring of current title, description, tags
     or ingredients. Archived defaults false. Filters combine with AND. Revision requires
-    current base_version_no.
+    current base_version_no. JSON writes are limited to 1 MiB (422 if exceeded).
 servers:
 - url: /api/v1
 paths:
@@ -39,6 +39,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: checkHealth
   /categories:
     get:
       parameters:
@@ -46,10 +53,13 @@ paths:
         in: query
         schema:
           type: integer
+          minimum: 1
       - name: page_size
         in: query
         schema:
           type: integer
+          minimum: 1
+          maximum: 100
       responses:
         '200':
           description: Success
@@ -75,6 +85,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: listCategories
     post:
       parameters: []
       responses:
@@ -102,12 +119,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/NewCategory'
+      operationId: createCategory
   /recipes:
     get:
       parameters:
@@ -115,10 +139,13 @@ paths:
         in: query
         schema:
           type: integer
+          minimum: 1
       - name: page_size
         in: query
         schema:
           type: integer
+          minimum: 1
+          maximum: 100
       - name: q
         in: query
         schema:
@@ -127,6 +154,7 @@ paths:
         in: query
         schema:
           type: integer
+          minimum: 1
       - name: favorite
         in: query
         schema:
@@ -135,6 +163,7 @@ paths:
         in: query
         schema:
           type: boolean
+        description: True returns archived recipes only. Omit for active recipes.
       responses:
         '200':
           description: Success
@@ -160,6 +189,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: listRecipes
+      description: Newest version ID first. Only the current version is searched.
     post:
       parameters: []
       responses:
@@ -187,12 +224,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Draft'
+      operationId: createRecipe
   /recipes/{id}:
     get:
       parameters:
@@ -201,6 +245,7 @@ paths:
         required: true
         schema:
           type: integer
+          minimum: 1
       responses:
         '200':
           description: Success
@@ -226,6 +271,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: getRecipe
     patch:
       parameters:
       - name: id
@@ -233,6 +285,7 @@ paths:
         required: true
         schema:
           type: integer
+          minimum: 1
       responses:
         '200':
           description: Success
@@ -254,6 +307,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           description: Invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
           content:
             application/json:
               schema:
@@ -264,6 +323,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Patch'
+      operationId: updateRecipe
+      description: Supply favorite, archived or both. Set archived to false to restore.
   /recipes/{id}/versions:
     get:
       parameters:
@@ -272,14 +333,18 @@ paths:
         required: true
         schema:
           type: integer
+          minimum: 1
       - name: page
         in: query
         schema:
           type: integer
+          minimum: 1
       - name: page_size
         in: query
         schema:
           type: integer
+          minimum: 1
+          maximum: 100
       responses:
         '200':
           description: Success
@@ -305,6 +370,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: listVersions
+      description: Complete snapshots, newest version number first.
     post:
       parameters:
       - name: id
@@ -312,6 +385,7 @@ paths:
         required: true
         schema:
           type: integer
+          minimum: 1
       responses:
         '201':
           description: Success
@@ -337,12 +411,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Revision'
+      operationId: createVersion
+      description: Send a full snapshot. A stale base_version_no returns 409.
   /recipes/{id}/versions/{versionId}:
     get:
       parameters:
@@ -351,11 +433,13 @@ paths:
         required: true
         schema:
           type: integer
+          minimum: 1
       - name: versionId
         in: path
         required: true
         schema:
           type: integer
+          minimum: 1
       responses:
         '200':
           description: Success
@@ -381,6 +465,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '403':
+          description: Invalid local host or cross-origin browser write
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      operationId: getVersion
 components:
   schemas:
     Health:
@@ -395,8 +486,10 @@ components:
       properties:
         name:
           type: string
+          pattern: \S
       required:
       - name
+      additionalProperties: false
     Category:
       type: object
       properties:
@@ -404,6 +497,7 @@ components:
           type: integer
         name:
           type: string
+          pattern: \S
         sort_order:
           type: integer
       required:
@@ -415,9 +509,11 @@ components:
       properties:
         name:
           type: string
+          pattern: \S
         amount:
           type: string
           nullable: true
+          pattern: ^(?=[0-9.]*[1-9])[0-9]+(\.[0-9]+)?$
         amount_text:
           type: string
           nullable: true
@@ -435,38 +531,48 @@ components:
           nullable: true
       required:
       - name
+      additionalProperties: false
     Step:
       type: object
       properties:
         instruction:
           type: string
+          pattern: \S
         duration:
           type: string
           nullable: true
+          pattern: ^(?=[0-9.]*[1-9])[0-9]+(\.[0-9]+)?$
         duration_unit:
           type: string
           nullable: true
+          description: Pair with duration. Use s, min, h or d.
         temperature:
           type: string
           nullable: true
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
         temperature_unit:
           type: string
           nullable: true
+          description: Pair with temperature. Use F or C.
       required:
       - instruction
+      additionalProperties: false
     Draft:
       type: object
       properties:
         title:
           type: string
+          pattern: \S
         category_id:
           type: integer
+          minimum: 1
         description:
           type: string
           nullable: true
         yield_amount:
           type: string
           nullable: true
+          pattern: ^(?=[0-9.]*[1-9])[0-9]+(\.[0-9]+)?$
         yield_unit:
           type: string
           nullable: true
@@ -487,6 +593,7 @@ components:
           items:
             type: string
           nullable: true
+          description: Distinct nonblank names, compared case-insensitively.
         ingredients:
           type: array
           items:
@@ -508,19 +615,23 @@ components:
           amount_text: to taste
         steps:
         - instruction: Stir
+      additionalProperties: false
     Revision:
       type: object
       properties:
         title:
           type: string
+          pattern: \S
         category_id:
           type: integer
+          minimum: 1
         description:
           type: string
           nullable: true
         yield_amount:
           type: string
           nullable: true
+          pattern: ^(?=[0-9.]*[1-9])[0-9]+(\.[0-9]+)?$
         yield_unit:
           type: string
           nullable: true
@@ -541,6 +652,7 @@ components:
           items:
             type: string
           nullable: true
+          description: Distinct nonblank names, compared case-insensitively.
         ingredients:
           type: array
           items:
@@ -553,23 +665,28 @@ components:
           nullable: true
         base_version_no:
           type: integer
+          minimum: 1
       required:
       - title
       - category_id
       - base_version_no
+      additionalProperties: false
     Version:
       type: object
       properties:
         title:
           type: string
+          pattern: \S
         category_id:
           type: integer
+          minimum: 1
         description:
           type: string
           nullable: true
         yield_amount:
           type: string
           nullable: true
+          pattern: ^(?=[0-9.]*[1-9])[0-9]+(\.[0-9]+)?$
         yield_unit:
           type: string
           nullable: true
@@ -590,6 +707,7 @@ components:
           items:
             type: string
           nullable: true
+          description: Distinct nonblank names, compared case-insensitively.
         ingredients:
           type: array
           items:
@@ -608,6 +726,7 @@ components:
           type: integer
         created_at:
           type: string
+          description: UTC ISO 8601 timestamp.
       required:
       - title
       - category_id
@@ -622,15 +741,19 @@ components:
           type: integer
         title:
           type: string
+          pattern: \S
         category_id:
           type: integer
+          minimum: 1
         favorite:
           type: boolean
         archived_at:
           type: string
           nullable: true
+          description: UTC ISO 8601 timestamp.
         created_at:
           type: string
+          description: UTC ISO 8601 timestamp.
         version_no:
           type: integer
         version_id:
@@ -652,6 +775,7 @@ components:
         archived:
           type: boolean
           nullable: true
+      additionalProperties: false
     Problem:
       type: object
       properties:
