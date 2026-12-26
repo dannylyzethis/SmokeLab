@@ -159,10 +159,7 @@ impl Draft {
                                 | "d"
                                 | "day"
                                 | "days"
-                        ) =>
-                {
-                    ()
-                }
+                        ) => {}
                 _ => {
                     return Err(Error::Invalid(
                         "Supply a positive duration and s, min, h or d",
@@ -173,10 +170,7 @@ impl Draft {
                 (None, None) => (),
                 (Some(n), Some(u))
                     if decimal(n, true)
-                        && matches!(u.to_uppercase().as_str(), "F" | "C" | "°F" | "°C") =>
-                {
-                    ()
-                }
+                        && matches!(u.to_uppercase().as_str(), "F" | "C" | "°F" | "°C") => {}
                 _ => return Err(Error::Invalid("Supply a decimal temperature and F or C")),
             }
         }
