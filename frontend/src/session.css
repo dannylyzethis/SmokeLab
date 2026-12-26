@@ -1,0 +1,78 @@
+.session,
+.session .log-form fieldset {
+  display: grid;
+  gap: 16px;
+}
+.session .quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.session section,
+.session .log-form {
+  border-radius: 14px;
+  padding: 22px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.session .log-form {
+  width: 100%;
+  margin: auto;
+}
+.session .log-form legend {
+  font-size: 23px;
+  font-weight: 600;
+  padding-bottom: 10px;
+}
+.session small {
+  color: var(--muted);
+  font-size: 15px;
+}
+.session p {
+  white-space: pre-wrap;
+}
+.session h2 {
+  margin-bottom: 12px;
+}
+.session .log-line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.session .log-line > div:first-child {
+  flex: 1 1 180px;
+}
+.session summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.session .superseded {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.session input,
+.session textarea,
+.session select {
+  max-width: 100%;
+}
+@media (max-width: 620px) {
+  .session .quick {
+    grid-template-columns: 1fr 1fr;
+  }
+  .session .quick button {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .session section,
+  .session .log-form {
+    padding: 16px;
+  }
+  .session .quick svg {
+    display: none;
+  }
+}
