@@ -13,6 +13,7 @@ function setup(extra: Partial<Schema["Batch"]> = {}, pending = false) {
     label: "Test batch",
     started_at,
     ingredients: [],
+    planned_ingredient_ids: [],
     events: [],
     phases: [],
     ...extra,
@@ -109,14 +110,23 @@ it("requires explicit actual amounts when logging a planned ingredient", async (
       }),
     ),
   );
-  const { send } = setup({ recipe_id: 4, version_id: 5 });
+  const { send } = setup({
+    recipe_id: 4,
+    version_id: 5,
+    planned_ingredient_ids: [17],
+  });
   fireEvent.click(await screen.findByText("Log Water"));
   expect(screen.getByDisplayValue("Water")).toBeTruthy();
   fill("Amount", "1");
   click("Save ingredient");
   expect(send).toHaveBeenCalledWith(
     "/ingredients",
-    expect.objectContaining({ name: "Water", amount: "1", unit: null }),
+    expect.objectContaining({
+      name: "Water",
+      amount: "1",
+      unit: null,
+      planned_ingredient_id: 17,
+    }),
   );
 });
 

@@ -947,6 +947,7 @@ export interface components {
         };
         PhasePatch: {
             request_id: string;
+            /** @description pending, active or completed */
             state?: string | null;
             target_at?: string | null;
             notes?: string | null;
@@ -955,6 +956,7 @@ export interface components {
             id: number;
             name: string;
             position: number;
+            /** @description pending, active or completed */
             state: string;
             target_at?: string | null;
             started_at?: string | null;
@@ -968,6 +970,7 @@ export interface components {
         };
         BatchPatch: {
             request_id: string;
+            /** @description active, completed or archived */
             status?: string | null;
             rating?: number | null;
             summary?: string | null;
@@ -981,6 +984,7 @@ export interface components {
             label: string;
             version_id?: number | null;
             recipe_id?: number | null;
+            /** @description active, completed or archived */
             status: string;
             started_at: string;
             ended_at?: string | null;
@@ -996,6 +1000,7 @@ export interface components {
             label: string;
             version_id?: number | null;
             recipe_id?: number | null;
+            /** @description active, completed or archived */
             status: string;
             started_at: string;
             ended_at?: string | null;
@@ -1008,6 +1013,8 @@ export interface components {
             ingredients: components["schemas"]["Actual"][];
             events: components["schemas"]["Event"][];
             phases: components["schemas"]["Phase"][];
+            /** @description Recipe ingredient row IDs in version order. Empty for ad hoc batches. Supply the corresponding ID only when explicitly logging a planned item. */
+            planned_ingredient_ids: number[];
         };
         BatchPage: {
             items: components["schemas"]["BatchSummary"][];

@@ -1253,6 +1253,7 @@ components:
       properties:
         request_id:
           type: string
+          pattern: \S
         name:
           type: string
         amount:
@@ -1273,6 +1274,7 @@ components:
       required:
       - request_id
       - name
+      additionalProperties: false
     Actual:
       type: object
       properties:
@@ -1306,6 +1308,7 @@ components:
       properties:
         request_id:
           type: string
+          pattern: \S
         event_type:
           type: string
           enum:
@@ -1335,6 +1338,7 @@ components:
       - request_id
       - event_type
       - text
+      additionalProperties: false
     Event:
       type: object
       properties:
@@ -1377,6 +1381,7 @@ components:
       properties:
         request_id:
           type: string
+          pattern: \S
         name:
           type: string
         target_at:
@@ -1388,14 +1393,17 @@ components:
       required:
       - request_id
       - name
+      additionalProperties: false
     PhasePatch:
       type: object
       properties:
         request_id:
           type: string
+          pattern: \S
         state:
           type: string
           nullable: true
+          description: pending, active or completed
         target_at:
           type: string
           nullable: true
@@ -1404,6 +1412,7 @@ components:
           nullable: true
       required:
       - request_id
+      additionalProperties: false
     Phase:
       type: object
       properties:
@@ -1415,6 +1424,7 @@ components:
           type: integer
         state:
           type: string
+          description: pending, active or completed
         target_at:
           type: string
           nullable: true
@@ -1437,6 +1447,7 @@ components:
       properties:
         request_id:
           type: string
+          pattern: \S
         label:
           type: string
         version_id:
@@ -1445,17 +1456,22 @@ components:
       required:
       - request_id
       - label
+      additionalProperties: false
     BatchPatch:
       type: object
       properties:
         request_id:
           type: string
+          pattern: \S
         status:
           type: string
           nullable: true
+          description: active, completed or archived
         rating:
           type: integer
           nullable: true
+          minimum: 1
+          maximum: 10
         summary:
           type: string
           nullable: true
@@ -1473,6 +1489,7 @@ components:
           nullable: true
       required:
       - request_id
+      additionalProperties: false
     BatchSummary:
       type: object
       properties:
@@ -1488,6 +1505,7 @@ components:
           nullable: true
         status:
           type: string
+          description: active, completed or archived
         started_at:
           type: string
         ended_at:
@@ -1496,6 +1514,8 @@ components:
         rating:
           type: integer
           nullable: true
+          minimum: 1
+          maximum: 10
         summary:
           type: string
           nullable: true
@@ -1531,6 +1551,7 @@ components:
           nullable: true
         status:
           type: string
+          description: active, completed or archived
         started_at:
           type: string
         ended_at:
@@ -1539,6 +1560,8 @@ components:
         rating:
           type: integer
           nullable: true
+          minimum: 1
+          maximum: 10
         summary:
           type: string
           nullable: true
@@ -1566,6 +1589,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Phase'
+        planned_ingredient_ids:
+          type: array
+          items:
+            type: integer
+          description: Recipe ingredient row IDs in version order. Empty for ad hoc
+            batches. Supply the corresponding ID only when explicitly logging a planned
+            item.
       required:
       - id
       - label
@@ -1574,6 +1604,7 @@ components:
       - ingredients
       - events
       - phases
+      - planned_ingredient_ids
     BatchPage:
       type: object
       properties:

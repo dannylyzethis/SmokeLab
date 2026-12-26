@@ -126,7 +126,7 @@ test.describe('Mobile cooking', () => {
     await click('Review as recipe');
     await expect(field('Name')).toHaveValue('Onion');
     await expect(field('Amount')).toHaveValue('');
-    await expect(field('Instruction')).toHaveValue('Slice thinly');
+    await expect(page.getByRole('textbox', { name: 'Instruction', exact: true })).toHaveValue('Slice thinly');
     expect((await app.call('/recipes')).total).toBe(0);
     await field('Name').fill('Red onion');
     await field('Title').fill('Reviewed soup');
@@ -157,10 +157,10 @@ test.describe('Mobile cooking', () => {
     await click('Save note');
     const retry = page.getByRole('button', { name: 'Retry', exact: true });
     await expect(retry).toBeVisible();
-    await expect(field('Note')).toHaveValue(note);
+    await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toHaveValue(note);
     expect((await app.call(path)).events).toMatchObject([{ text: note }]);
     await page.reload();
-    await expect(field('Note')).toHaveValue(note);
+    await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toHaveValue(note);
     const replay = page.waitForResponse(endpoint);
     await retry.click();
     const response = await replay;
@@ -173,7 +173,7 @@ test.describe('Mobile cooking', () => {
 
 test('A7 and A9 desktop cook an older version, adjust a planned amount and finish', async ({ app, page }) => {
   const original = await app.call('/recipes', 'POST', {
-    title: 'Test broth', category_id: 1, ingredients: [{ name: 'Water', amount: '2', unit: 'cup' }],
+    title: 'Test broth', category_id: 1, ingredients: [{ name: 'Water', amount: '2', unit: 'cup', safety_critical: true }],
   });
   const versions = '/recipes/' + original.id + '/versions';
   await app.call(versions, 'POST', { title: 'New broth', category_id: 1, base_version_no: 1 });
@@ -201,5 +201,8 @@ test('A7 and A9 desktop cook an older version, adjust a planned amount and finis
   }]);
   const saved = await app.call('/batches/' + completed.items[0].id);
   expect(saved.ingredients).toMatchObject([{ name: 'Water', amount: '3', unit: 'cup' }]);
+  expect(saved.ingredients[0].planned_ingredient_id).toBe(saved.planned_ingredient_ids[0]);
+  const draft = await app.call('/batches/' + saved.id + '/recipe-draft', 'POST', undefined, 200);
+  expect(draft.ingredients[0].safety_critical).toBe(true);
   expect((await app.call(versions + '/' + original.version_id)).ingredients[0].amount).toBe('2');
 });

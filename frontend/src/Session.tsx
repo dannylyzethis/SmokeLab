@@ -69,6 +69,7 @@ function submitEntry(
   switch (kind) {
     case "ingredient":
       return send("/ingredients", {
+        planned_ingredient_id: id ?? null,
         name: v.name,
         amount: v.amount || null,
         amount_text: v.amount_text || null,
@@ -321,7 +322,15 @@ function Plan({ batch, open }: { batch: Batch; open?: Open }) {
                 {i.safety_critical && <strong> · Safety critical</strong>}
               </span>
               {open && (
-                <button onClick={() => open("ingredient", { name: i.name })}>
+                <button
+                  onClick={() =>
+                    open(
+                      "ingredient",
+                      { name: i.name },
+                      batch.planned_ingredient_ids[index],
+                    )
+                  }
+                >
                   Log {i.name}
                 </button>
               )}
