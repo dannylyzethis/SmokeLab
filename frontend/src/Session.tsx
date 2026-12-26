@@ -91,7 +91,7 @@ function submitEntry(
         {
           ...(kind === "finish" ? { status: "completed" } : {}),
           rating: v.rating ? Number(v.rating) : null,
-          ...Object.fromEntries(outcomes.map((key) => [key, v[key] || null])),
+          ...Object.fromEntries(outcomes.map((key) => [key, v[key] ?? null])),
         },
         "PATCH",
       );
@@ -152,6 +152,11 @@ function EntryForm({
         ) : (
           <input
             {...props}
+            list={
+              key === "unit" && kind === "ingredient"
+                ? "recent-ingredient-units"
+                : undefined
+            }
             type={options.date ? "datetime-local" : "text"}
             inputMode={options.decimal ? "decimal" : undefined}
           />
@@ -169,6 +174,13 @@ function EntryForm({
               {field("amount", "Amount", { decimal: true })}
               {field("unit", "Unit")}
             </div>
+            <datalist id="recent-ingredient-units">
+              {[
+                ...new Set(
+                  batch.ingredients.map((item) => item.unit).reverse(),
+                ),
+              ].map((unit) => unit && <option key={unit} value={unit} />)}
+            </datalist>
             {field("amount_text", "Amount text")}
             {field("note", "Note")}
           </>
@@ -433,7 +445,13 @@ export function Session({ batch, send, pending, promote }: SessionProps) {
   }
   const active = batch.status === "active";
   const archived = batch.status === "archived";
-  const open: Open = (kind, values = {}, id) => change({ kind, values, id });
+  const open: Open = (kind, values = {}, id) => {
+    if (kind === "measurement") {
+      const recent = [...batch.events].reverse().find((event) => event.unit);
+      values = { unit: recent?.unit ?? "", ...values };
+    }
+    change({ kind, values, id });
+  };
   const log = active && !pending && !entry ? open : undefined;
   const review = Object.fromEntries(outcomes.map((k) => [k, batch[k] ?? ""]));
   function archive() {
