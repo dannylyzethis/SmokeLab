@@ -1,13 +1,19 @@
 openapi: 3.0.3
 info:
   title: SmokeLab
-  version: 0.1.0
+  version: 0.2.0
   description: Ordered arrays. Omit absent optional fields or send null. Positive
     decimal strings for amount, yield_amount and duration. Free-form amount_text may
     stand alone. Lists use page (1-based) and page_size (default 20, maximum 100).
     Search literal case insensitive substring of current title, description, tags
     or ingredients. Archived defaults false. Filters combine with AND. Revision requires
-    current base_version_no. JSON writes are limited to 1 MiB (422 if exceeded).
+    current base_version_no. JSON writes are limited to 1 MiB (422 if exceeded). Batch
+    writes require a unique request_id string per action, reused verbatim on retry.
+    Exact retries replay original response, mismatched reuse returns 409. Draft generation
+    is read-only and takes no body. Batch lists newest first, optional status filter.
+    Timestamps UTC ISO 8601. Batch arrays oldest first. Corrections append and supersede
+    one event. Draft uses recorded ingredients and action events only as structured
+    fields; preserve remaining notes for review.
 servers:
 - url: /api/v1
 paths:
@@ -472,6 +478,398 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       operationId: getVersion
+  /batches:
+    get:
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: page_size
+        in: query
+        schema:
+          type: integer
+      - name: status
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchPage'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBatch'
+  /batches/{id}:
+    get:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchPatch'
+  /batches/{id}/ingredients:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewActual'
+  /batches/{id}/events:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEvent'
+  /batches/{id}/phases:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPhase'
+  /batches/{id}/phases/{phaseId}:
+    patch:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: phaseId
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Batch'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhasePatch'
+  /batches/{id}/recipe-draft:
+    post:
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+        '403':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     Health:
@@ -839,6 +1237,381 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Version'
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+      required:
+      - items
+      - total
+      - page
+      - page_size
+    NewActual:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        name:
+          type: string
+        amount:
+          type: string
+          nullable: true
+        amount_text:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        planned_ingredient_id:
+          type: integer
+          nullable: true
+      required:
+      - request_id
+      - name
+      additionalProperties: false
+    Actual:
+      type: object
+      properties:
+        id:
+          type: integer
+        recorded_at:
+          type: string
+        name:
+          type: string
+        amount:
+          type: string
+          nullable: true
+        amount_text:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        planned_ingredient_id:
+          type: integer
+          nullable: true
+      required:
+      - id
+      - recorded_at
+      - name
+    NewEvent:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        event_type:
+          type: string
+          enum:
+          - note
+          - action
+          - measurement
+          - equipment
+          - correction
+        text:
+          type: string
+        value:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        occurred_at:
+          type: string
+          nullable: true
+        supersedes_event_id:
+          type: integer
+          nullable: true
+        phase_id:
+          type: integer
+          nullable: true
+      required:
+      - request_id
+      - event_type
+      - text
+      additionalProperties: false
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        recorded_at:
+          type: string
+        event_type:
+          type: string
+          enum:
+          - note
+          - action
+          - measurement
+          - equipment
+          - correction
+        text:
+          type: string
+        value:
+          type: string
+          nullable: true
+        unit:
+          type: string
+          nullable: true
+        occurred_at:
+          type: string
+          nullable: true
+        supersedes_event_id:
+          type: integer
+          nullable: true
+        phase_id:
+          type: integer
+          nullable: true
+      required:
+      - id
+      - recorded_at
+      - event_type
+      - text
+    NewPhase:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        name:
+          type: string
+        target_at:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+      - request_id
+      - name
+      additionalProperties: false
+    PhasePatch:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        state:
+          type: string
+          nullable: true
+          description: pending, active or completed
+        target_at:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+      - request_id
+      additionalProperties: false
+    Phase:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        position:
+          type: integer
+        state:
+          type: string
+          description: pending, active or completed
+        target_at:
+          type: string
+          nullable: true
+        started_at:
+          type: string
+          nullable: true
+        ended_at:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required:
+      - id
+      - name
+      - position
+      - state
+    NewBatch:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        label:
+          type: string
+        version_id:
+          type: integer
+          nullable: true
+      required:
+      - request_id
+      - label
+      additionalProperties: false
+    BatchPatch:
+      type: object
+      properties:
+        request_id:
+          type: string
+          pattern: \S
+        status:
+          type: string
+          nullable: true
+          description: active, completed or archived
+        rating:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 10
+        summary:
+          type: string
+          nullable: true
+        taste:
+          type: string
+          nullable: true
+        texture:
+          type: string
+          nullable: true
+        changes:
+          type: string
+          nullable: true
+        improvements:
+          type: string
+          nullable: true
+      required:
+      - request_id
+      additionalProperties: false
+    BatchSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        version_id:
+          type: integer
+          nullable: true
+        recipe_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          description: active, completed or archived
+        started_at:
+          type: string
+        ended_at:
+          type: string
+          nullable: true
+        rating:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 10
+        summary:
+          type: string
+          nullable: true
+        taste:
+          type: string
+          nullable: true
+        texture:
+          type: string
+          nullable: true
+        changes:
+          type: string
+          nullable: true
+        improvements:
+          type: string
+          nullable: true
+      required:
+      - id
+      - label
+      - status
+      - started_at
+    Batch:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        version_id:
+          type: integer
+          nullable: true
+        recipe_id:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          description: active, completed or archived
+        started_at:
+          type: string
+        ended_at:
+          type: string
+          nullable: true
+        rating:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 10
+        summary:
+          type: string
+          nullable: true
+        taste:
+          type: string
+          nullable: true
+        texture:
+          type: string
+          nullable: true
+        changes:
+          type: string
+          nullable: true
+        improvements:
+          type: string
+          nullable: true
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Actual'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        phases:
+          type: array
+          items:
+            $ref: '#/components/schemas/Phase'
+        planned_ingredient_ids:
+          type: array
+          items:
+            type: integer
+          description: Recipe ingredient row IDs in version order. Empty for ad hoc
+            batches. Supply the corresponding ID only when explicitly logging a planned
+            item.
+      required:
+      - id
+      - label
+      - status
+      - started_at
+      - ingredients
+      - events
+      - phases
+      - planned_ingredient_ids
+    BatchPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchSummary'
         total:
           type: integer
         page:

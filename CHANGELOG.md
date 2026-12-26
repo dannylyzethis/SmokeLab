@@ -1,3 +1,28 @@
+# SmokeLab v0.2 review
+
+## Milestone 2 · Cooking mode
+
+- Start an ad hoc session or cook any saved version. Compare planned and actual ingredients. Log actions, notes, equipment, measurements and corrections. Persist phase targets and track manual starts and finishes.
+- Finish, rate, review, archive and restore batches. Generate a separate editable recipe draft from recorded actuals. Preserve safety flags on explicitly linked ingredients.
+- Migration 0003 adds session records, measurements and transaction receipts. Same-tab recovery keeps pending writes across reloads. No real personal database was opened.
+
+### Local verification
+
+Clean checkout a80af92 passed the [README checks](README.md#verification) on Linux with Rust 1.101.0, Node 24 and system Chromium. Used cached dependencies with npm ci --offline --no-audit, CARGO_NET_OFFLINE=true, RUSTUP_TOOLCHAIN=stable and CARGO_TARGET_DIR=/tmp/target. Final live command was `SMOKELAB_BIN=/tmp/target/debug/smokelab npm test --prefix tests` from the checkout root.
+
+| Checks | Passed |
+| --- | --- |
+| Rust unit and integration, including populated v0.1 upgrade | 8/8 |
+| SQLite online backup, restore and integrity | 1/1 |
+| React component tests | 10/10 |
+| Live API and Chromium workflows covering A1–A11 | 17/17 |
+
+Formatting, check, Clippy with warnings denied, backend build, generated types, typecheck and frontend build passed. Two initial browser assertions failed to locate populated textareas. Accessible role and name selectors confirmed the preserved values. The lost-response test drops the reply after commit, reloads, retries and verifies only one event exists.
+
+### Review boundary
+
+The app remains loopback-only. Chromium viewport tests do not verify physical iPhone or Safari behavior. Hosted CI was not executed. The existing Vite icon-library warnings remain. Browser recovery is limited to the current tab. No offline launch, background timer, curing calculator or food-safety assessment is provided. Review cooking mode before starting Milestone 3.
+
 # SmokeLab v0.1 review
 
 ## Milestone 0 · Foundation

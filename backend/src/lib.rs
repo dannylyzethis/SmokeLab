@@ -1,3 +1,4 @@
+mod batches;
 mod model;
 mod security;
 mod store;
@@ -35,6 +36,7 @@ pub async fn connect(url: &str) -> Result<SqlitePool, sqlx::Error> {
 
 pub fn app(pool: SqlitePool) -> Router {
     let api = Router::new()
+        .merge(batches::routes())
         .route("/health", get(async || Json(json!({"status":"ok"}))))
         .route("/categories", get(categories).post(create_category))
         .route("/recipes", get(recipes).post(create))
@@ -103,6 +105,7 @@ fn positive(value: String) -> Result<i64> {
 
 #[derive(Deserialize)]
 struct Params {
+    status: Option<String>,
     page: Option<u32>,
     page_size: Option<u32>,
     q: Option<String>,

@@ -23,7 +23,9 @@ def verify(directory):
                 VALUES (1, 1, 'Test', 1, 'test');
         """)
         source.executescript((migrations / "0002_batch_reference.sql").read_text(encoding="utf8"))
+        source.executescript((migrations / "0003_cooking.sql").read_text(encoding="utf8"))
         source.execute("INSERT INTO batches (label,version_id) VALUES ('Fixture',1)")
+        source.execute("INSERT INTO batch_events(batch_id,event_type,text) VALUES (1,'note','Test')")
         source.commit()
         source.backup(backup)
         backup.backup(restored)
