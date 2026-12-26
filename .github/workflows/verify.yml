@@ -12,6 +12,7 @@ jobs:
         with:
           node-version: 24
       - run: rustup show
+      - run: python3 tests/backup.py
       - run: cargo fmt --manifest-path backend/Cargo.toml --check
       - run: cargo check --manifest-path backend/Cargo.toml --locked
       - run: cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings

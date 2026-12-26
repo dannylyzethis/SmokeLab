@@ -19,6 +19,7 @@ During development, leave the server on port 3000 and run `npm run dev --prefix 
 ## Verification
 
 ```sh
+python3 tests/backup.py
 cargo fmt --manifest-path backend/Cargo.toml --check
 cargo check --manifest-path backend/Cargo.toml --locked
 cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings
@@ -33,6 +34,8 @@ cd tests
 npx playwright install chromium
 npm test
 ```
+
+The backup test uses Python 3 with SQLite 3.37 or newer.
 
 The acceptance suite starts independent servers on temporary databases. If using a custom Cargo target directory or Windows, set SMOKELAB_BIN to the absolute executable path. On Linux install Playwright system dependencies if needed. CI also checks that generated TypeScript matches OpenAPI.
 
