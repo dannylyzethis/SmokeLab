@@ -170,3 +170,36 @@ test.describe('Mobile cooking', () => {
     expect((await app.call(path)).events).toMatchObject([{ text: note }]);
   });
 });
+
+test('A7 and A9 desktop cook an older version, adjust a planned amount and finish', async ({ app, page }) => {
+  const original = await app.call('/recipes', 'POST', {
+    title: 'Test broth', category_id: 1, ingredients: [{ name: 'Water', amount: '2', unit: 'cup' }],
+  });
+  const versions = '/recipes/' + original.id + '/versions';
+  await app.call(versions, 'POST', { title: 'New broth', category_id: 1, base_version_no: 1 });
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  const field = name => page.getByLabel(name, { exact: true });
+  await page.goto(app.url);
+  await page.getByRole('link', { name: /New broth/ }).click();
+  await field('Version').selectOption(String(original.version_id));
+  await expect(page.getByRole('heading', { name: 'Test broth' })).toBeVisible();
+  await click('Start cooking');
+  await click('Log Water');
+  await expect(field('Name')).toHaveValue('Water');
+  await field('Amount').fill('3');
+  await field('Unit').fill('cup');
+  await click('Save ingredient');
+  await expect(field('Amount')).toHaveCount(0);
+  await click('Finish');
+  await field('Rating').fill('8');
+  await field('Summary').fill('More water than planned');
+  await click('Finish batch');
+  await expect(field('Summary')).toHaveCount(0);
+  const completed = await app.call('/batches?status=completed');
+  expect(completed.items).toMatchObject([{
+    version_id: original.version_id, status: 'completed', summary: 'More water than planned', rating: 8,
+  }]);
+  const saved = await app.call('/batches/' + completed.items[0].id);
+  expect(saved.ingredients).toMatchObject([{ name: 'Water', amount: '3', unit: 'cup' }]);
+  expect((await app.call(versions + '/' + original.version_id)).ingredients[0].amount).toBe('2');
+});
