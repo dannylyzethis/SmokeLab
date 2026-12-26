@@ -11,6 +11,7 @@ import {
 
 export type Editing = { recipe?: Recipe; draft: Draft };
 
+const durations = ["s", "min", "h", "d"];
 function Field({
   name,
   value,
@@ -351,7 +352,11 @@ export function Editor({
                         changeStep(i, { duration_unit: e.target.value })
                       }
                     >
-                      {["s", "min", "h", "d"].map((u) => (
+                      {s.duration_unit &&
+                        !durations.includes(s.duration_unit) && (
+                          <option>{s.duration_unit}</option>
+                        )}
+                      {durations.map((u) => (
                         <option key={u}>{u}</option>
                       ))}
                     </select>
@@ -374,6 +379,10 @@ export function Editor({
                         changeStep(i, { temperature_unit: e.target.value })
                       }
                     >
+                      {s.temperature_unit &&
+                        !["C", "F"].includes(s.temperature_unit) && (
+                          <option>{s.temperature_unit}</option>
+                        )}
                       <option value="F">°F</option>
                       <option value="C">°C</option>
                     </select>

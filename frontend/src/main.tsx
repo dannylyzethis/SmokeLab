@@ -203,7 +203,7 @@ function Library({
     </>
   );
 }
-export function Options({ categories }: { categories: Category[] }) {
+function Options({ categories }: { categories: Category[] }) {
   return categories.map(({ id, name }) => (
     <option key={id} value={id}>
       {name}
@@ -248,7 +248,18 @@ function Detail({
       setBusy(false);
     }
   }
-  if (!result.data) return <Pending {...result} />;
+  if (!result.data)
+    return (
+      <>
+        {result.error && (
+          <button className="plain" onClick={() => (location.hash = "")}>
+            <ArrowLeft />
+            Back to library
+          </button>
+        )}
+        <Pending {...result} />
+      </>
+    );
   const { recipe, current, versions } = result.data;
   const v = versions.find((v) => v.id === selection) ?? current;
   return (
@@ -359,7 +370,10 @@ function Detail({
                   <strong>
                     {s.duration && " · " + s.duration + " " + s.duration_unit}
                     {s.temperature &&
-                      " · " + s.temperature + " °" + s.temperature_unit}
+                      " · " +
+                        s.temperature +
+                        " °" +
+                        s.temperature_unit?.replace("°", "")}
                   </strong>
                 </li>
               ))}
@@ -433,7 +447,8 @@ function App() {
             saved={(recipeId) => {
               edit(undefined);
               reload(refresh + 1);
-              location.hash = String(recipeId);
+              if (id !== String(recipeId))
+                history.pushState(null, "", "#" + recipeId);
               navigate(String(recipeId));
             }}
           />
