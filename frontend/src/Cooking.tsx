@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, CookingPot } from "lucide-react";
 import { request, useResource, type Schema, type Draft } from "./api";
 import { Session } from "./Session";
@@ -8,8 +8,12 @@ type Method = "POST" | "PATCH";
 type Pending = { path: string; body: object; method: Method };
 const key = "smokelab:pending";
 function recover(): Pending | null {
-  const stored = sessionStorage.getItem(key);
-  return stored ? JSON.parse(stored) : null;
+  try {
+    const stored = sessionStorage.getItem(key);
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
 }
 
 // Keep an unacknowledged write in this tab until the server confirms it.
@@ -18,10 +22,17 @@ export function useCooking(saved: (id: number) => void) {
   const [pending, setPending] = useState(recover);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmed, confirmSave] = useState(false);
+  useEffect(() => {
+    if (!confirmed) return;
+    const timer = setTimeout(() => confirmSave(false), 3000);
+    return () => clearTimeout(timer);
+  }, [confirmed]);
   const lock = useRef(false);
   async function submit(write: Pending) {
     if (lock.current) return;
     lock.current = true;
+    confirmSave(false);
     setBusy(true);
     setError("");
     setPending(write);
@@ -33,9 +44,11 @@ export function useCooking(saved: (id: number) => void) {
         write.method,
       );
       sessionStorage.removeItem(key);
-      if (write.path === "batches") sessionStorage.removeItem("smokelab:label");
+      if (write.path === "batches" && !("version_id" in write.body))
+        sessionStorage.removeItem("smokelab:label");
       sessionStorage.removeItem("smokelab:form:" + batch.id);
       setPending(null);
+      confirmSave(true);
       saved(batch.id);
     } catch (e) {
       setError((e as Error).message);
@@ -52,48 +65,63 @@ export function useCooking(saved: (id: number) => void) {
         method,
       });
   }
-  const notice = pending && (
-    <div className="write-state" role={busy ? "status" : "alert"}>
-      {busy ? (
-        "Saving…"
-      ) : (
-        <>
-          <strong>Unsaved entry</strong>{" "}
-          {error || "Check whether the last entry was saved."}
-          <details>
-            <summary>Entry details</summary>
-            <pre>{JSON.stringify(pending.body, null, 2)}</pre>
-          </details>
-          <div className="actions">
-            <button className="primary" onClick={() => submit(pending)}>
-              Retry
-            </button>
-            <button
-              onClick={() => {
-                if (
-                  confirm(
-                    "Stop retrying? A lost response may mean this entry was already saved. Check the timeline before submitting again.",
-                  )
-                ) {
-                  sessionStorage.removeItem(key);
-                  setPending(null);
-                }
-              }}
-            >
-              Stop retrying
-            </button>
-          </div>
-        </>
-      )}
+  const notice = confirmed ? (
+    <div className="save-receipt" role="status">
+      Session saved
     </div>
+  ) : (
+    pending && (
+      <div className="write-state" role={busy ? "status" : "alert"}>
+        {busy ? (
+          "Saving…"
+        ) : (
+          <>
+            <strong>Unsaved entry</strong>{" "}
+            {error || "Check whether the last entry was saved."}
+            <details>
+              <summary>Entry details</summary>
+              <pre>{JSON.stringify(pending.body, null, 2)}</pre>
+            </details>
+            <div className="actions">
+              <button className="primary" onClick={() => submit(pending)}>
+                Retry
+              </button>
+              <button
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Stop retrying? A lost response may mean this entry was already saved. Check the timeline before submitting again.",
+                    )
+                  ) {
+                    try {
+                      sessionStorage.removeItem(key);
+                    } catch {
+                      setError("Browser storage unavailable");
+                    }
+                    setPending(null);
+                  }
+                }}
+              >
+                Stop retrying
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    )
   );
   return { send, notice, pending: !!pending };
 }
 type Cooking = ReturnType<typeof useCooking>;
 export function Sessions({ send, pending }: Cooking) {
-  const [label, setLabel] = useState(
-    () => sessionStorage.getItem("smokelab:label") || "",
-  );
+  const [label, setLabel] = useState(() => {
+    try {
+      return sessionStorage.getItem("smokelab:label") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [storageError, setStorageError] = useState(false);
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const list = useResource(
@@ -104,6 +132,12 @@ export function Sessions({ send, pending }: Cooking) {
   return (
     <>
       <h1>Cooking sessions</h1>
+      {storageError && (
+        <p role="alert">
+          Browser storage unavailable. Enable storage for session recovery
+          before saving.
+        </p>
+      )}
       <p>
         Start here for an improvised meal, or choose a recipe version from the
         library.
@@ -122,7 +156,11 @@ export function Sessions({ send, pending }: Cooking) {
             value={label}
             onChange={(e) => {
               setLabel(e.target.value);
-              sessionStorage.setItem("smokelab:label", e.target.value);
+              try {
+                sessionStorage.setItem("smokelab:label", e.target.value);
+              } catch {
+                setStorageError(true);
+              }
             }}
           />
         </label>

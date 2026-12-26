@@ -54,3 +54,18 @@
     width: 100%;
   }
 }
+.save-receipt {
+  position: fixed;
+  bottom: 14px;
+  right: 5%;
+  z-index: 6;
+  pointer-events: none;
+  background: #244e3c;
+  color: white;
+  border-radius: 12px;
+  padding: 8px 16px;
+}
+.write-state summary {
+  display: flex;
+  align-items: center;
+}
