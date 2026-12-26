@@ -69,3 +69,41 @@ for (const [width, height] of [[375, 812], [1440, 900]]) {
     });
   });
 }
+
+test('Duplicate independently, favorite, archive, and restore from the library', async ({ app, page }) => {
+  const original = await app.call('/recipes', 'POST', {
+    title: 'Original soup', category_id: 1, ingredients: [{ name: 'Pepper', amount_text: 'to taste' }],
+  });
+  const button = name => page.getByRole('button', { name, exact: true });
+  const originalLink = page.getByRole('link', { name: /Original soup/ });
+  const copyLink = page.getByRole('link', { name: /New variation/ });
+  await page.goto(app.url);
+  await originalLink.click();
+  await button('Duplicate').click();
+  await expect(page.getByLabel('Amount text', { exact: true })).toHaveValue('to taste');
+  await page.getByLabel('Title', { exact: true }).fill('New variation');
+  await button('Save recipe').click();
+  await expect(page.getByRole('heading', { name: 'New variation' })).toBeVisible();
+  await button('Favorite').click();
+  await expect(button('Favorite')).toHaveAttribute('aria-pressed', 'true');
+  await button('Back to library').click();
+  await button('Favorites').click();
+  await expect(copyLink).toBeVisible();
+  await expect(originalLink).toHaveCount(0);
+  await copyLink.click();
+  await button('Archive').click();
+  await expect(button('Restore')).toBeVisible();
+  await button('Back to library').click();
+  await button('All recipes').click();
+  await expect(originalLink).toBeVisible();
+  await expect(copyLink).toHaveCount(0);
+  await button('Archived').click();
+  await copyLink.click();
+  await button('Restore').click();
+  await expect(button('Archive')).toBeVisible();
+  await button('Back to library').click();
+  await button('All recipes').click();
+  await expect(copyLink).toBeVisible();
+  await expect(originalLink).toBeVisible();
+  expect(await app.call('/recipes/' + original.id)).toEqual(original);
+});
