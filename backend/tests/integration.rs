@@ -59,9 +59,28 @@ async fn upgrade_and_restart_preserve_ordered_snapshots() {
     let original = api(&router, "GET", path, Value::Null, 200).await;
     assert_eq!(original["ingredients"][1]["amount"], "2.50");
     assert_eq!(original["steps"][0]["instruction"], "Cut");
+    // Recreate the v0.1 boundary before applying the cooking migration.
+    std::fs::write(
+        migrations.join("0002_batch_reference.sql"),
+        include_str!("../../migrations/0002_batch_reference.sql"),
+    )
+    .unwrap();
+    Migrator::new(migrations.as_path())
+        .await
+        .unwrap()
+        .run(&old)
+        .await
+        .unwrap();
+    query("INSERT INTO batches(label,version_id) VALUES ('upgrade fixture',1)")
+        .execute(&old)
+        .await
+        .unwrap();
     old.close().await;
     for _ in 0..2 {
         let db = connect(&url).await.unwrap();
+        let upgraded = api(&app(db.clone()), "GET", "/batches/1", Value::Null, 200).await;
+        assert_eq!(upgraded["version_id"], 1);
+        assert_eq!(upgraded["label"], "upgrade fixture");
         assert_eq!(
             query_scalar::<_, i64>("SELECT COUNT(*) FROM _sqlx_migrations")
                 .fetch_one(&db)
