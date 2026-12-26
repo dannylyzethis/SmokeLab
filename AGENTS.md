@@ -1,0 +1,1 @@
+Work from the repository root. Lead owns docs/openapi.yaml and migration sequencing. Coordinate contract changes before coding. Keep snapshots immutable. Test only on temporary databases. Commit lockfiles. Never commit private data. Scope ends at recipe management.
