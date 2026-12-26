@@ -18,6 +18,8 @@ const validators = new Map();
 
 function checkResponse(path, method, status, data) {
   const route = path.split('?')[0]
+    .replace(/^\/batches\/[^/]+/, '/batches/{id}')
+    .replace(/\/phases\/[^/]+$/, '/phases/{phaseId}')
     .replace(/^\/recipes\/[^/]+/, '/recipes/{id}')
     .replace(/\/versions\/[^/]+$/, '/versions/{versionId}');
   const schema = spec.paths[route][method.toLowerCase()].responses[status]
