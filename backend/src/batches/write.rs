@@ -183,10 +183,7 @@ async fn event(db: &mut SqliteConnection, id: i64, e: Event) -> Result<()> {
         (Some(v), Some(u))
             if decimal(v, true)
                 && !u.trim().is_empty()
-                && matches!(e.event_type.as_str(), "measurement" | "correction") =>
-        {
-            ()
-        }
+                && matches!(e.event_type.as_str(), "measurement" | "correction") => {}
         _ => {
             return Err(Error::Invalid(
                 "A measurement needs a decimal value and unit",

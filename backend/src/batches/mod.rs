@@ -88,6 +88,7 @@ struct Snapshot {
 struct Batch {
     #[serde(flatten)]
     snapshot: Snapshot,
+    planned_ingredient_ids: Vec<i64>,
     ingredients: Vec<Entry<Actual>>,
     events: Vec<Entry<Event>>,
 }
@@ -126,6 +127,11 @@ async fn assemble(
     last_event: i64,
 ) -> Result<Batch> {
     let id = snapshot.summary.id;
+    let planned_ingredient_ids =
+        query_scalar("SELECT id FROM recipe_ingredients WHERE version_id=? ORDER BY position")
+            .bind(snapshot.summary.version_id)
+            .fetch_all(&mut *db)
+            .await?;
     let ingredients =
         query_as("SELECT * FROM batch_ingredients WHERE batch_id=? AND id<=? ORDER BY id")
             .bind(id)
@@ -138,6 +144,7 @@ async fn assemble(
         .fetch_all(db)
         .await?;
     Ok(Batch {
+        planned_ingredient_ids,
         snapshot,
         ingredients,
         events,
